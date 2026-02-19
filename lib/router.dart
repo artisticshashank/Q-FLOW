@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:q_flow/core/common/errorscreen.dart';
+import 'package:q_flow/landing_screen.dart';
 import 'package:q_flow/features/Orga_adminAuth/screens/Orga_adminAuth_screen.dart';
 import 'package:q_flow/features/Orga_admin_dashboard/screens/qr_scanner_screen.dart';
 import 'package:q_flow/features/User_auth/screens/user_auth_screen.dart';
@@ -25,7 +26,10 @@ final adminloggedOutRoute = RouteMap(
 );
 
 final RoleselectionRoute = RouteMap(
-  routes: {'/': (_) => const MaterialPage(child: RoleselectionScreen())},
+  routes: {
+    '/': (_) => const MaterialPage(child: LandingScreen()),
+    '/roleselection': (_) => const MaterialPage(child: RoleselectionScreen()),
+  },
 );
 
 RouteMap errorRouteWithMessage(String message) {

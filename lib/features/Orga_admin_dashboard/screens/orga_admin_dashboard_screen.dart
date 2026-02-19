@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:q_flow/core/common/loader.dart';
@@ -208,7 +208,7 @@ class _OrganizationDashboardState extends ConsumerState<OrganizationDashboard>
                         ),
                         _buildStatCard(
                           'Revenue',
-                          '₹${stats.revenue.toStringAsFixed(0)}',
+                          'Γé╣${stats.revenue.toStringAsFixed(0)}',
                           Icons.attach_money,
                           AppColors.accent,
                         ),
@@ -594,7 +594,7 @@ class _OrganizationDashboardState extends ConsumerState<OrganizationDashboard>
                   ),
                 ),
                 Text(
-                  '${service.duration}min • \$${service.price.toStringAsFixed(0)} • Capacity: ${service.capacity}',
+                  '${service.duration}min ΓÇó \$${service.price.toStringAsFixed(0)} ΓÇó Capacity: ${service.capacity}',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: AppColors.mutedForeground,
                   ),

@@ -1,334 +1,444 @@
 import 'package:flutter/material.dart';
-import 'package:q_flow/core/constants/constants.dart';
-import 'package:q_flow/theme/app_theme.dart';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:q_flow/core/providers/role_provider.dart';
+import 'package:q_flow/theme/app_theme.dart';
+import 'package:routemaster/routemaster.dart';
+
+// ── Design tokens (match landing page green palette) ─────────────────────────
+const Color _green = Color(0xFF00E676);
+const Color _greenDim = Color(0x1A00E676);
+const Color _cardBg = Color(0xFF0A160A);
+const Color _cardBorder = Color(0x2200E676);
 
 class RoleselectionScreen extends ConsumerWidget {
   const RoleselectionScreen({super.key});
 
-  void navigatetoUserAuthscreen(BuildContext context, WidgetRef ref) {
+  void _selectUser(BuildContext context, WidgetRef ref) {
     ref.read(selectedRoleProvider.notifier).state = AppRole.user;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Routemaster.of(context).replace('/');
+    });
   }
 
-  void navigatetoAdminAuthscreen(BuildContext context, WidgetRef ref) {
+  void _selectAdmin(BuildContext context, WidgetRef ref) {
     ref.read(selectedRoleProvider.notifier).state = AppRole.orgAdmin;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Routemaster.of(context).replace('/');
+    });
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    const double breakpoint = 600.0;
+    final isMobile = MediaQuery.of(context).size.width < 720;
+
     return Scaffold(
-      backgroundColor: AppColors.background, // Dark background color
+      backgroundColor: AppColors.background,
       body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 1200),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24.0),
-              child: SingleChildScrollView(
-                child: Column(
-                  children: [
-                    const SizedBox(height: 20),
-                    // Header section with logo and title
-                    _buildHeader(),
-                    const SizedBox(height: 16),
-                    // Welcome text
-                    const Text(
-                      'Welcome to Q-FLOW',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: AppColors.foreground,
-                        fontSize: 22,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    const Text(
-                      'Please select your role to access the appropriate features and services',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: AppColors.mutedForeground,
-                        fontSize: 14,
-                        height: 1.4,
-                      ),
-                    ),
-                    const SizedBox(height: 32),
-                    LayoutBuilder(
-                      builder: (context, constraints) {
-                        if (constraints.maxWidth > breakpoint) {
-                          // Web layout
-                          return Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Expanded(
-                                child: _buildRoleCard(
-                                  icon: Icons.shield_outlined,
-                                  title: 'Administrator',
-                                  description:
-                                      'Access admin panel, manage bookings, and oversee operations',
-                                  tags: ['Admin access', 'Manage users'],
-                                  backgroundColor: AppColors.accent.withOpacity(
-                                    0.4,
-                                  ),
-                                  iconColor: AppColors.accent,
-                                  onTap: () {
-                                    navigatetoAdminAuthscreen(context, ref);
-                                  },
-                                ),
-                              ),
-                              const SizedBox(width: 20),
-                              Expanded(
-                                child: _buildRoleCard(
-                                  icon: Icons.person_outline,
-                                  title: 'User',
-                                  description:
-                                      'Book meals, reserve computer slots, and manage your bookings',
-                                  tags: ['User portal', 'Book services'],
-                                  backgroundColor: AppColors.success
-                                      .withOpacity(0.4), // Dark green
-                                  iconColor: AppColors.success,
-                                  onTap: () {
-                                    navigatetoUserAuthscreen(context, ref);
-                                  },
-                                ),
-                              ),
-                            ],
-                          );
-                        } else {
-                          // Mobile layout
-                          return Column(
-                            children: [
-                              _buildRoleCard(
-                                icon: Icons.shield_outlined,
-                                title: 'Administrator',
-                                description:
-                                    'Access admin panel, manage bookings, and oversee operations',
-                                tags: ['Admin access', 'Manage users'],
-                                backgroundColor: AppColors.accent.withOpacity(
-                                  0.4,
-                                ),
-                                iconColor: AppColors.accent,
-                                onTap: () {
-                                  navigatetoAdminAuthscreen(context, ref);
-                                },
-                              ),
-                              const SizedBox(height: 20),
-                              _buildRoleCard(
-                                icon: Icons.person_outline,
-                                title: 'User',
-                                description:
-                                    'Book meals, reserve computer slots, and manage your bookings',
-                                tags: ['User portal', 'Book services'],
-                                backgroundColor: AppColors.success.withOpacity(
-                                  0.4,
-                                ), // Dark green
-                                iconColor: AppColors.success,
-                                onTap: () {
-                                  navigatetoUserAuthscreen(context, ref);
-                                },
-                              ),
-                            ],
-                          );
-                        }
-                      },
-                    ),
-                    const SizedBox(height: 24),
-                    // Final prompt text
-                    const Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
+        child: Column(
+          children: [
+            // ── Scrollable body ──────────────────────────────────────────────
+            Expanded(
+              child: Center(
+                child: SingleChildScrollView(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: isMobile ? 20 : 48,
+                    vertical: 40,
+                  ),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 960),
+                    child: Column(
                       children: [
-                        Icon(
-                          Icons.swap_horiz,
-                          color: AppColors.mutedForeground,
-                          size: 18,
-                        ),
-                        SizedBox(width: 8),
-                        Text(
-                          'Choose your role to get started',
-                          style: TextStyle(
-                            color: AppColors.mutedForeground,
-                            fontSize: 13,
-                          ),
-                        ),
+                        // ── Logo + title ─────────────────────────────────────
+                        _buildHeader(),
+                        const SizedBox(height: 40),
+
+                        // ── Cards ────────────────────────────────────────────
+                        isMobile
+                            ? Column(
+                                children: [
+                                  _RoleCard(
+                                    icon: Icons.admin_panel_settings_rounded,
+                                    title: 'Administrator',
+                                    description:
+                                        'Oversee system operations, configure services, and validate entries via QR code scanning. Take control of the entire queue management ecosystem.',
+                                    features: const [
+                                      'Manage Services & Staff',
+                                      'Scan & Validate QR Codes',
+                                      'Real-time Analytics Dashboard',
+                                    ],
+                                    buttonLabel: 'Select Administrator',
+                                    onTap: () => _selectAdmin(context, ref),
+                                  ),
+                                  const SizedBox(height: 20),
+                                  _RoleCard(
+                                    icon: Icons.person_search_rounded,
+                                    title: 'User',
+                                    description:
+                                        'Browse available time slots, schedule new appointments, and track your personal booking history effortlessly through a clean interface.',
+                                    features: const [
+                                      'Book Instant Time Slots',
+                                      'Manage Personal Bookings',
+                                      'Receive Smart Notifications',
+                                    ],
+                                    buttonLabel: 'Select User',
+                                    onTap: () => _selectUser(context, ref),
+                                  ),
+                                ],
+                              )
+                            : Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Expanded(
+                                    child: _RoleCard(
+                                      icon:
+                                          Icons.admin_panel_settings_rounded,
+                                      title: 'Administrator',
+                                      description:
+                                          'Oversee system operations, configure services, and validate entries via QR code scanning. Take control of the entire queue management ecosystem.',
+                                      features: const [
+                                        'Manage Services & Staff',
+                                        'Scan & Validate QR Codes',
+                                        'Real-time Analytics Dashboard',
+                                      ],
+                                      buttonLabel: 'Select Administrator',
+                                      onTap: () => _selectAdmin(context, ref),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 20),
+                                  Expanded(
+                                    child: _RoleCard(
+                                      icon: Icons.person_search_rounded,
+                                      title: 'User',
+                                      description:
+                                          'Browse available time slots, schedule new appointments, and track your personal booking history effortlessly through a clean interface.',
+                                      features: const [
+                                        'Book Instant Time Slots',
+                                        'Manage Personal Bookings',
+                                        'Receive Smart Notifications',
+                                      ],
+                                      buttonLabel: 'Select User',
+                                      onTap: () => _selectUser(context, ref),
+                                    ),
+                                  ),
+                                ],
+                              ),
                       ],
                     ),
-                    const SizedBox(height: 20),
-                  ],
+                  ),
                 ),
               ),
             ),
-          ),
+
+            // ── Footer ───────────────────────────────────────────────────────
+            _buildFooter(),
+          ],
         ),
       ),
     );
   }
 
-  /// Builds the header with the logo and app name.
   Widget _buildHeader() {
-    return FittedBox(
-      fit: BoxFit.scaleDown,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Container(
-            height: 100,
-            width: 100,
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(borderRadius: BorderRadius.circular(12)),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(30),
-              clipBehavior: Clip.hardEdge,
-              child: Image(
-                image: AssetImage(Constants.logo),
-                fit: BoxFit.fitWidth,
-              ),
-            ),
-          ),
-          const SizedBox(width: 12),
-          const Text(
-            'Q-FLOW',
-            style: TextStyle(
-              color: AppColors.foreground,
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  /// A reusable widget function to build the role selection cards.
-
-  Widget _buildRoleCard({
-    required IconData icon,
-    required String title,
-    required String description,
-    required List<String> tags,
-    required Color backgroundColor,
-    required Color iconColor,
-    required VoidCallback onTap,
-  }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Stack(
-        children: [
-          Column(
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 20,
-                ),
-                decoration: BoxDecoration(
-                  color: backgroundColor,
-                  borderRadius: BorderRadius.circular(24),
-                ),
-                child: Row(
-                  children: [
-                    // Icon on the left
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: AppColors.background.withOpacity(0.2),
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: Icon(icon, color: iconColor, size: 28),
-                    ),
-                    const SizedBox(width: 16),
-                    // Text content in the middle
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            title,
-                            style: const TextStyle(
-                              color: AppColors.foreground,
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            description,
-                            style: const TextStyle(
-                              color: AppColors.mutedForeground,
-                              fontSize: 14,
-                              height: 1.4,
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: _buildTag(
-                                  tags[0],
-                                  Icons.admin_panel_settings_outlined,
-                                ),
-                              ),
-                              const SizedBox(width: 16),
-                              Expanded(
-                                child: _buildTag(
-                                  tags[1],
-                                  Icons.person_add_alt_1_outlined,
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 20),
-                        ],
-                      ),
-                    ),
-                    // Arrow icon on the right
-                    const Icon(
-                      Icons.arrow_forward,
-                      color: AppColors.foreground,
-                      size: 20,
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          Positioned(
-            bottom: -1,
-            left: 0,
-            right: 0,
-            child: Container(
-              height: 20,
-              decoration: BoxDecoration(
-                color: AppColors.background.withOpacity(0.7),
-                borderRadius: const BorderRadius.only(
-                  bottomLeft: Radius.circular(24),
-                  bottomRight: Radius.circular(24),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  /// A helper widget to build the small tags inside the role cards.
-  Widget _buildTag(String text, IconData icon) {
-    return Row(
+    return Column(
       children: [
-        Icon(icon, color: AppColors.mutedForeground, size: 14),
-        const SizedBox(width: 6),
-        Flexible(
-          child: Text(
-            text,
-            style: const TextStyle(
-              color: AppColors.mutedForeground,
-              fontSize: 12,
+        // Logo row
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                color: _green,
+                borderRadius: BorderRadius.circular(12),
+                boxShadow: [
+                  BoxShadow(
+                    color: _green.withOpacity(0.35),
+                    blurRadius: 16,
+                  ),
+                ],
+              ),
+              child: const Icon(Icons.qr_code_2_rounded,
+                  color: Colors.black, size: 26),
             ),
+            const SizedBox(width: 12),
+            const Text(
+              'Q-Flow',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 22,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 0.5,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 24),
+        // Heading
+        const Text(
+          'Select Your Role',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 40,
+            fontWeight: FontWeight.w900,
+            height: 1.1,
+          ),
+        ),
+        const SizedBox(height: 14),
+        const Text(
+          'Choose how you want to use Q-Flow today to get\nstarted with your workspace.',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            color: Colors.white38,
+            fontSize: 16,
+            height: 1.65,
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildFooter() {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 22, horizontal: 24),
+      decoration: BoxDecoration(
+        border: Border(
+          top: BorderSide(color: Colors.white.withOpacity(0.06)),
+        ),
+      ),
+      child: Column(
+        children: [
+          Wrap(
+            spacing: 24,
+            runSpacing: 8,
+            alignment: WrapAlignment.center,
+            children: const [
+              _FooterLink('Privacy Policy'),
+              _FooterLink('Terms of Service'),
+              _FooterLink('Help Center'),
+            ],
+          ),
+          const SizedBox(height: 10),
+          const Text(
+            '© 2024 Q-Flow Technologies Inc. All rights reserved.',
+            style: TextStyle(color: Colors.white24, fontSize: 12),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ════════════════════════════════════════════════════════════════════════════
+//  ROLE CARD
+// ════════════════════════════════════════════════════════════════════════════
+class _RoleCard extends StatefulWidget {
+  final IconData icon;
+  final String title;
+  final String description;
+  final List<String> features;
+  final String buttonLabel;
+  final VoidCallback onTap;
+
+  const _RoleCard({
+    required this.icon,
+    required this.title,
+    required this.description,
+    required this.features,
+    required this.buttonLabel,
+    required this.onTap,
+  });
+
+  @override
+  State<_RoleCard> createState() => _RoleCardState();
+}
+
+class _RoleCardState extends State<_RoleCard> {
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: const EdgeInsets.all(28),
+        decoration: BoxDecoration(
+          color: _cardBg,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: _hovered
+                ? _green.withOpacity(0.35)
+                : _cardBorder,
+            width: 1.5,
+          ),
+          boxShadow: _hovered
+              ? [
+                  BoxShadow(
+                    color: _green.withOpacity(0.07),
+                    blurRadius: 40,
+                    spreadRadius: 4,
+                  ),
+                ]
+              : [],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // ── Icon ──────────────────────────────────────────────────────
+            Container(
+              width: 56,
+              height: 56,
+              decoration: BoxDecoration(
+                color: _greenDim,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Icon(widget.icon, color: _green, size: 26),
+            ),
+            const SizedBox(height: 22),
+
+            // ── Title ─────────────────────────────────────────────────────
+            Text(
+              widget.title,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 22,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const SizedBox(height: 12),
+
+            // ── Description ───────────────────────────────────────────────
+            Text(
+              widget.description,
+              style: const TextStyle(
+                color: Colors.white38,
+                fontSize: 14,
+                height: 1.7,
+              ),
+            ),
+            const SizedBox(height: 24),
+
+            // ── Feature list ──────────────────────────────────────────────
+            ...widget.features.map(
+              (f) => Padding(
+                padding: const EdgeInsets.only(bottom: 14),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 22,
+                      height: 22,
+                      decoration: BoxDecoration(
+                        color: _greenDim,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.check_rounded,
+                        color: _green,
+                        size: 14,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Text(
+                      f,
+                      style: const TextStyle(
+                        color: Colors.white70,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+
+            // ── CTA Button ────────────────────────────────────────────────
+            _GreenButton(
+              label: widget.buttonLabel,
+              onTap: widget.onTap,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ════════════════════════════════════════════════════════════════════════════
+//  GREEN BUTTON
+// ════════════════════════════════════════════════════════════════════════════
+class _GreenButton extends StatefulWidget {
+  final String label;
+  final VoidCallback onTap;
+  const _GreenButton({required this.label, required this.onTap});
+
+  @override
+  State<_GreenButton> createState() => _GreenButtonState();
+}
+
+class _GreenButtonState extends State<_GreenButton> {
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: GestureDetector(
+        onTap: widget.onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(vertical: 16),
+          decoration: BoxDecoration(
+            color: _hovered ? const Color(0xFF00FF8A) : _green,
+            borderRadius: BorderRadius.circular(12),
+            boxShadow: [
+              BoxShadow(
+                color: _green.withOpacity(_hovered ? 0.5 : 0.28),
+                blurRadius: _hovered ? 20 : 12,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                widget.label,
+                style: const TextStyle(
+                  color: Colors.black,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 15,
+                ),
+              ),
+              const SizedBox(width: 8),
+              const Icon(Icons.arrow_forward_rounded,
+                  color: Colors.black, size: 18),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ── Footer link ──────────────────────────────────────────────────────────────
+class _FooterLink extends StatelessWidget {
+  final String label;
+  const _FooterLink(this.label);
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      label,
+      style: const TextStyle(
+        color: Colors.white30,
+        fontSize: 13,
+      ),
     );
   }
 }
